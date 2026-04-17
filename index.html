@@ -1,0 +1,2556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Spinzy - Laundry at your Fingertips</title>
+  <meta name="description" content="End-to-end laundry operations platform — from walk-in intake to OTP-confirmed delivery. Multi-location support, white-label customer app, and franchise-ready infrastructure.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* ══════════════════════════════════════════════
+       RESET & TOKENS
+    ══════════════════════════════════════════════ */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg-primary:    #0A0F1E;
+      --bg-secondary:  #0F1529;
+      --bg-tertiary:   #141B2F;
+      --bg-card:       rgba(255, 255, 255, 0.04);
+      --bg-card-hover: rgba(255, 255, 255, 0.07);
+      --glass:         rgba(255, 255, 255, 0.05);
+      --glass-border:  rgba(255, 255, 255, 0.08);
+      --glass-hover:   rgba(255, 255, 255, 0.09);
+      --accent:        #00D4FF;
+      --accent-glow:   rgba(0, 212, 255, 0.15);
+      --accent-soft:   rgba(0, 212, 255, 0.08);
+      --accent-dark:   #009FBF;
+      --text-primary:  #FFFFFF;
+      --text-secondary:#94A3B8;
+      --text-muted:    #64748B;
+      --danger:        #FF4D6A;
+      --warning:       #FFAA33;
+      --success:       #22C55E;
+      --purple:        #A855F7;
+      --font-heading:  'Space Grotesk', sans-serif;
+      --font-body:     'Inter', sans-serif;
+      --radius-sm:     8px;
+      --radius-md:     12px;
+      --radius-lg:     20px;
+      --radius-xl:     28px;
+      --shadow-glow:   0 0 60px rgba(0, 212, 255, 0.08);
+      --transition:    0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-body);
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.6;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    h1, h2, h3, h4, h5, h6 {
+      font-family: var(--font-heading);
+      line-height: 1.2;
+    }
+
+    a { text-decoration: none; color: inherit; }
+    img { max-width: 100%; display: block; }
+    button { cursor: pointer; font-family: var(--font-body); }
+
+    /* ══════════════════════════════════════════════
+       UTILITIES
+    ══════════════════════════════════════════════ */
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    .section {
+      padding: 100px 0;
+      position: relative;
+    }
+
+    .section-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 16px;
+    }
+
+    .section-label::before {
+      content: '';
+      width: 24px;
+      height: 2px;
+      background: var(--accent);
+      border-radius: 2px;
+    }
+
+    .section-title {
+      font-size: clamp(28px, 5vw, 44px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 16px;
+    }
+
+    .section-subtitle {
+      font-size: 17px;
+      color: var(--text-secondary);
+      max-width: 580px;
+      line-height: 1.7;
+    }
+
+    /* Reveal animation */
+    .reveal {
+      opacity: 0;
+      transform: translateY(32px);
+      transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.2s; }
+    .reveal-delay-3 { transition-delay: 0.3s; }
+    .reveal-delay-4 { transition-delay: 0.4s; }
+    .reveal-delay-5 { transition-delay: 0.5s; }
+
+    /* ══════════════════════════════════════════════
+       BUTTONS
+    ══════════════════════════════════════════════ */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 14px 28px;
+      font-size: 15px;
+      font-weight: 600;
+      border-radius: var(--radius-md);
+      border: none;
+      transition: all var(--transition);
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%);
+      color: var(--bg-primary);
+      box-shadow: 0 4px 24px rgba(0, 212, 255, 0.25),
+                  inset 0 1px 0 rgba(255,255,255,0.15);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px rgba(0, 212, 255, 0.35),
+                  inset 0 1px 0 rgba(255,255,255,0.2);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-primary);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(8px);
+    }
+
+    .btn-ghost:hover {
+      background: var(--glass);
+      border-color: rgba(255, 255, 255, 0.15);
+      transform: translateY(-2px);
+    }
+
+    /* ══════════════════════════════════════════════
+       GLASSMORPHISM CARD
+    ══════════════════════════════════════════════ */
+    .glass-card {
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      transition: all var(--transition);
+    }
+
+    .glass-card:hover {
+      background: var(--glass-hover);
+      border-color: rgba(255, 255, 255, 0.12);
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-glow);
+    }
+
+    /* ══════════════════════════════════════════════
+       NAVBAR
+    ══════════════════════════════════════════════ */
+    .navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+      padding: 0 24px;
+      height: 72px;
+      display: flex;
+      align-items: center;
+      transition: all var(--transition);
+    }
+
+    .navbar.scrolled {
+      background: rgba(10, 15, 30, 0.85);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--glass-border);
+    }
+
+    .navbar .container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .navbar-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-heading);
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .navbar-logo-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(0, 212, 255, 0.3);
+    }
+
+    .navbar-logo-icon svg {
+      width: 20px;
+      height: 20px;
+      fill: var(--bg-primary);
+    }
+
+    .navbar-links {
+      display: flex;
+      align-items: center;
+      gap: 36px;
+      list-style: none;
+    }
+
+    .navbar-links a {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: color var(--transition);
+      position: relative;
+    }
+
+    .navbar-links a::after {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: var(--accent);
+      border-radius: 2px;
+      transition: width var(--transition);
+    }
+
+    .navbar-links a:hover { color: var(--text-primary); }
+    .navbar-links a:hover::after { width: 100%; }
+
+    .navbar-cta .btn {
+      padding: 10px 22px;
+      font-size: 14px;
+    }
+
+    .navbar-mobile-toggle {
+      display: none;
+      background: none;
+      border: none;
+      padding: 8px;
+      color: var(--text-primary);
+    }
+
+    .navbar-mobile-toggle svg {
+      width: 24px;
+      height: 24px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+    }
+
+    /* ══════════════════════════════════════════════
+       HERO
+    ══════════════════════════════════════════════ */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      padding-top: 72px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: -200px;
+      right: -200px;
+      width: 700px;
+      height: 700px;
+      background: radial-gradient(circle, var(--accent-glow), transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero::after {
+      content: '';
+      position: absolute;
+      bottom: -100px;
+      left: -150px;
+      width: 500px;
+      height: 500px;
+      background: radial-gradient(circle, rgba(0, 212, 255, 0.06), transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+      background-size: 64px 64px;
+      mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
+      -webkit-mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
+      pointer-events: none;
+    }
+
+    .hero .container {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 20px;
+      border-radius: 100px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(0, 212, 255, 0.15);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent);
+      margin-bottom: 32px;
+    }
+
+    .hero-badge-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      animation: pulse-dot 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(1.5); }
+    }
+
+    .hero h1 {
+      font-size: clamp(36px, 6vw, 68px);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      max-width: 820px;
+      margin: 0 auto 24px;
+    }
+
+    .hero h1 .accent-text {
+      background: linear-gradient(135deg, var(--accent) 0%, #7DD3FC 50%, var(--accent) 100%);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: gradient-shift 4s ease-in-out infinite;
+    }
+
+    @keyframes gradient-shift {
+      0%, 100% { background-position: 0% center; }
+      50% { background-position: 100% center; }
+    }
+
+    .hero-sub {
+      font-size: clamp(16px, 2vw, 19px);
+      color: var(--text-secondary);
+      max-width: 640px;
+      margin: 0 auto 40px;
+      line-height: 1.7;
+    }
+
+    .hero-ctas {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 72px;
+    }
+
+    .hero-stats {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 48px;
+      flex-wrap: wrap;
+    }
+
+    .hero-stat {
+      text-align: center;
+    }
+
+    .hero-stat-value {
+      font-family: var(--font-heading);
+      font-size: 42px;
+      font-weight: 700;
+      color: var(--accent);
+      line-height: 1;
+    }
+
+    .hero-stat-label {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 6px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .hero-stat-divider {
+      width: 1px;
+      height: 48px;
+      background: var(--glass-border);
+    }
+
+    /* ══════════════════════════════════════════════
+       PROBLEMS SECTION
+    ══════════════════════════════════════════════ */
+    .problems { background: var(--bg-secondary); }
+
+    .problems-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      margin-top: 48px;
+    }
+
+    .problem-card {
+      padding: 36px 28px;
+    }
+
+    .problem-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+
+    .problem-icon svg {
+      width: 26px;
+      height: 26px;
+      stroke-width: 1.5;
+      fill: none;
+    }
+
+    .problem-icon.red {
+      background: rgba(255, 77, 106, 0.12);
+    }
+    .problem-icon.red svg { stroke: var(--danger); }
+
+    .problem-icon.yellow {
+      background: rgba(255, 170, 51, 0.12);
+    }
+    .problem-icon.yellow svg { stroke: var(--warning); }
+
+    .problem-icon.orange {
+      background: rgba(255, 107, 53, 0.12);
+    }
+    .problem-icon.orange svg { stroke: #FF6B35; }
+
+    .problem-card h3 {
+      font-size: 20px;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .problem-card p {
+      font-size: 15px;
+      color: var(--text-secondary);
+      line-height: 1.7;
+    }
+
+    /* ══════════════════════════════════════════════
+       SOLUTION SECTION
+    ══════════════════════════════════════════════ */
+    .solution-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 64px;
+      align-items: center;
+      margin-top: 48px;
+    }
+
+    .solution-text p {
+      font-size: 17px;
+      color: var(--text-secondary);
+      line-height: 1.8;
+      margin-bottom: 28px;
+    }
+
+    .solution-highlights {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .solution-highlights li {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .solution-highlights li .check {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: rgba(0, 212, 255, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .solution-highlights li .check svg {
+      width: 12px;
+      height: 12px;
+      stroke: var(--accent);
+      fill: none;
+      stroke-width: 2.5;
+    }
+
+    .roles-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .role-card {
+      padding: 24px;
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+    }
+
+    .role-card:last-child {
+      grid-column: 1 / -1;
+    }
+
+    .role-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 20px;
+    }
+
+    .role-card h4 {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .role-card p {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .role-avatar.admin    { background: rgba(0, 212, 255, 0.12); }
+    .role-avatar.staff    { background: rgba(34, 197, 94, 0.12); }
+    .role-avatar.operator { background: rgba(255, 170, 51, 0.12); }
+    .role-avatar.rider    { background: rgba(168, 85, 247, 0.12); }
+    .role-avatar.customer { background: rgba(255, 77, 106, 0.12); }
+
+    /* ══════════════════════════════════════════════
+       SERVICE CATEGORIES SECTION
+    ══════════════════════════════════════════════ */
+    .services { background: var(--bg-secondary); }
+
+    .services-header {
+      text-align: center;
+      margin-bottom: 56px;
+    }
+
+    .services-header .section-subtitle {
+      margin: 0 auto;
+    }
+
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+    }
+
+    .service-card {
+      padding: 32px 24px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .service-card::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 3px;
+      border-radius: 3px 3px 0 0;
+      background: var(--accent);
+      transition: width var(--transition);
+    }
+
+    .service-card:hover::after {
+      width: 60%;
+    }
+
+    .service-icon-wrap {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      margin: 0 auto 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .service-icon-wrap::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 2px dashed rgba(0, 212, 255, 0.2);
+      animation: spin-slow 20s linear infinite;
+    }
+
+    @keyframes spin-slow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .service-icon-wrap svg {
+      width: 32px;
+      height: 32px;
+      stroke: var(--accent);
+      fill: none;
+      stroke-width: 1.5;
+    }
+
+    .service-card h3 {
+      font-size: 17px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .service-card p {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    .service-tag {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 100px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      margin-top: 12px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(0, 212, 255, 0.12);
+    }
+
+    /* ══════════════════════════════════════════════
+       HOW IT WORKS — STEPPER
+    ══════════════════════════════════════════════ */
+    .steps-header {
+      text-align: center;
+      margin-bottom: 64px;
+    }
+
+    .steps-header .section-subtitle {
+      margin: 0 auto;
+    }
+
+    .stepper {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      position: relative;
+      padding: 0 16px;
+    }
+
+    .stepper::before {
+      content: '';
+      position: absolute;
+      top: 28px;
+      left: 40px;
+      right: 40px;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent), var(--glass-border) 50%, var(--accent));
+      opacity: 0.3;
+    }
+
+    .step {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      position: relative;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .step-dot {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: var(--bg-tertiary);
+      border: 2px solid var(--glass-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+      transition: all var(--transition);
+      position: relative;
+      z-index: 2;
+    }
+
+    .step-dot svg {
+      width: 22px;
+      height: 22px;
+      stroke: var(--text-muted);
+      fill: none;
+      stroke-width: 1.5;
+      transition: stroke var(--transition);
+    }
+
+    .step:hover .step-dot {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: 0 0 24px rgba(0, 212, 255, 0.2);
+    }
+
+    .step:hover .step-dot svg {
+      stroke: var(--accent);
+    }
+
+    .step-number {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 0.05em;
+      margin-bottom: 6px;
+    }
+
+    .step-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      line-height: 1.4;
+      padding: 0 2px;
+    }
+
+    /* ══════════════════════════════════════════════
+       FEATURES GRID
+    ══════════════════════════════════════════════ */
+    .features-section { background: var(--bg-secondary); }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      margin-top: 48px;
+    }
+
+    .feature-card {
+      padding: 36px 28px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .feature-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+      opacity: 0;
+      transition: opacity var(--transition);
+    }
+
+    .feature-card:hover::before {
+      opacity: 1;
+    }
+
+    .feature-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: var(--radius-md);
+      background: var(--accent-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+
+    .feature-icon svg {
+      width: 24px;
+      height: 24px;
+      stroke: var(--accent);
+      fill: none;
+      stroke-width: 1.5;
+    }
+
+    .feature-card h3 {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .feature-card p {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.7;
+    }
+
+    /* ══════════════════════════════════════════════
+       WHITE-LABEL APP SECTION
+    ══════════════════════════════════════════════ */
+    .whitelabel {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .whitelabel::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: -100px;
+      width: 400px;
+      height: 400px;
+      background: radial-gradient(circle, rgba(0, 212, 255, 0.07), transparent 70%);
+      transform: translateY(-50%);
+      pointer-events: none;
+    }
+
+    .whitelabel-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 64px;
+      align-items: center;
+    }
+
+    .phone-mockup-container {
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      gap: 24px;
+      position: relative;
+    }
+
+    .phone-mockup {
+      width: 220px;
+      border-radius: 32px;
+      background: var(--bg-tertiary);
+      border: 2px solid var(--glass-border);
+      padding: 12px;
+      position: relative;
+      box-shadow: 0 32px 80px rgba(0,0,0,0.3);
+    }
+
+    .phone-mockup.secondary {
+      width: 190px;
+      opacity: 0.8;
+      transform: translateY(20px);
+    }
+
+    .phone-notch {
+      width: 80px;
+      height: 24px;
+      background: var(--bg-primary);
+      border-radius: 0 0 16px 16px;
+      margin: 0 auto 16px;
+    }
+
+    .phone-screen {
+      border-radius: 20px;
+      background: linear-gradient(180deg, #0F1B2D 0%, #162137 100%);
+      padding: 20px 16px;
+      min-height: 360px;
+    }
+
+    .phone-screen-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .phone-screen-header .greeting {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .phone-screen-header .greeting span {
+      color: var(--accent);
+    }
+
+    .phone-screen-header .avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--bg-primary);
+    }
+
+    .phone-order-card {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .phone-order-card .order-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .phone-order-card .order-id {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .phone-order-card .order-status {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 100px;
+    }
+
+    .status-washing {
+      background: rgba(255, 170, 51, 0.15);
+      color: var(--warning);
+    }
+
+    .status-ready {
+      background: rgba(34, 197, 94, 0.15);
+      color: var(--success);
+    }
+
+    .status-delivering {
+      background: rgba(168, 85, 247, 0.15);
+      color: var(--purple);
+    }
+
+    .phone-order-card .order-items {
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .phone-order-card .order-eta {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-top: 6px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .phone-order-card .order-eta svg {
+      width: 12px;
+      height: 12px;
+      stroke: var(--accent);
+      fill: none;
+      stroke-width: 2;
+    }
+
+    .phone-bottom-nav {
+      display: flex;
+      justify-content: space-around;
+      padding-top: 16px;
+      margin-top: 12px;
+      border-top: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .phone-bottom-nav .nav-item {
+      text-align: center;
+    }
+
+    .phone-bottom-nav .nav-item svg {
+      width: 18px;
+      height: 18px;
+      stroke: var(--text-muted);
+      fill: none;
+      stroke-width: 1.5;
+      display: block;
+      margin: 0 auto 3px;
+    }
+
+    .phone-bottom-nav .nav-item.active svg {
+      stroke: var(--accent);
+    }
+
+    .phone-bottom-nav .nav-item span {
+      font-size: 9px;
+      color: var(--text-muted);
+    }
+
+    .phone-bottom-nav .nav-item.active span {
+      color: var(--accent);
+    }
+
+    .whitelabel-text h2 {
+      font-size: clamp(28px, 4vw, 40px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 20px;
+    }
+
+    .whitelabel-text p {
+      font-size: 17px;
+      color: var(--text-secondary);
+      line-height: 1.8;
+      margin-bottom: 28px;
+    }
+
+    .whitelabel-features {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 32px;
+    }
+
+    .whitelabel-features li {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 15px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .whitelabel-features li .wl-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(0, 212, 255, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .whitelabel-features li .wl-icon svg {
+      width: 16px;
+      height: 16px;
+      stroke: var(--accent);
+      fill: none;
+      stroke-width: 2;
+    }
+
+    /* ══════════════════════════════════════════════
+       FRANCHISE / MULTI-LOCATION SECTION
+    ══════════════════════════════════════════════ */
+    .franchise { background: var(--bg-secondary); }
+
+    .franchise-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 64px;
+      align-items: center;
+    }
+
+    .franchise-text h2 {
+      font-size: clamp(28px, 4vw, 40px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 20px;
+    }
+
+    .franchise-text > p {
+      font-size: 17px;
+      color: var(--text-secondary);
+      line-height: 1.8;
+      margin-bottom: 32px;
+    }
+
+    .franchise-metrics {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .franchise-metric {
+      padding: 24px;
+    }
+
+    .franchise-metric-value {
+      font-family: var(--font-heading);
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .franchise-metric-label {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .franchise-visual {
+      position: relative;
+    }
+
+    .franchise-map {
+      border-radius: var(--radius-lg);
+      background: var(--bg-tertiary);
+      border: 1px solid var(--glass-border);
+      padding: 40px;
+      position: relative;
+      overflow: hidden;
+      min-height: 400px;
+    }
+
+    .franchise-map::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(circle at 20% 30%, var(--accent-soft) 0, transparent 50%),
+        radial-gradient(circle at 70% 60%, rgba(168, 85, 247, 0.06) 0, transparent 50%),
+        radial-gradient(circle at 50% 80%, rgba(34, 197, 94, 0.05) 0, transparent 50%);
+      pointer-events: none;
+    }
+
+    .map-dot {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .map-dot-circle {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 12px rgba(0, 212, 255, 0.5);
+      position: relative;
+    }
+
+    .map-dot-circle::after {
+      content: '';
+      position: absolute;
+      inset: -6px;
+      border-radius: 50%;
+      border: 2px solid var(--accent);
+      opacity: 0.3;
+      animation: map-pulse 2s ease-out infinite;
+    }
+
+    @keyframes map-pulse {
+      0% { transform: scale(1); opacity: 0.3; }
+      100% { transform: scale(2.2); opacity: 0; }
+    }
+
+    .map-dot-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-top: 8px;
+      white-space: nowrap;
+      background: rgba(10, 15, 30, 0.8);
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+
+    .map-dot.purple .map-dot-circle {
+      background: var(--purple);
+      box-shadow: 0 0 12px rgba(168, 85, 247, 0.5);
+    }
+
+    .map-dot.purple .map-dot-circle::after {
+      border-color: var(--purple);
+    }
+
+    .map-dot.green .map-dot-circle {
+      background: var(--success);
+      box-shadow: 0 0 12px rgba(34, 197, 94, 0.5);
+    }
+
+    .map-dot.green .map-dot-circle::after {
+      border-color: var(--success);
+    }
+
+    .map-dot.warning .map-dot-circle {
+      background: var(--warning);
+      box-shadow: 0 0 12px rgba(255, 170, 51, 0.5);
+    }
+
+    .map-dot.warning .map-dot-circle::after {
+      border-color: var(--warning);
+    }
+
+    .map-stats-overlay {
+      position: absolute;
+      bottom: 20px;
+      left: 20px;
+      right: 20px;
+      display: flex;
+      gap: 12px;
+    }
+
+    .map-stat-chip {
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      background: rgba(10, 15, 30, 0.85);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+      font-size: 12px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .map-stat-chip strong {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    /* ══════════════════════════════════════════════
+       OMNICHANNEL SECTION
+    ══════════════════════════════════════════════ */
+    .omnichannel-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      margin-top: 48px;
+    }
+
+    .channel-card {
+      padding: 36px 28px;
+      text-align: center;
+      position: relative;
+    }
+
+    .channel-icon {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      margin: 0 auto 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .channel-icon svg {
+      width: 28px;
+      height: 28px;
+      fill: none;
+      stroke-width: 1.5;
+    }
+
+    .channel-icon.whatsapp {
+      background: rgba(37, 211, 102, 0.12);
+    }
+    .channel-icon.whatsapp svg { stroke: #25D366; }
+
+    .channel-icon.app {
+      background: rgba(0, 212, 255, 0.12);
+    }
+    .channel-icon.app svg { stroke: var(--accent); }
+
+    .channel-icon.walkin {
+      background: rgba(255, 170, 51, 0.12);
+    }
+    .channel-icon.walkin svg { stroke: var(--warning); }
+
+    .channel-card h3 {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .channel-card p {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.7;
+    }
+
+    .channel-arrow {
+      position: absolute;
+      right: -14px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 3;
+    }
+
+    .channel-arrow svg {
+      width: 20px;
+      height: 20px;
+      stroke: var(--text-muted);
+      fill: none;
+      stroke-width: 1.5;
+    }
+
+    /* ══════════════════════════════════════════════
+       DEMO SECTION
+    ══════════════════════════════════════════════ */
+    .demo {
+      background: var(--bg-secondary);
+      text-align: center;
+    }
+
+    .demo-wrapper {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .demo-table-wrap {
+      margin-top: 40px;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      border: 1px solid var(--glass-border);
+      background: var(--glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+
+    .demo-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    .demo-table thead {
+      background: rgba(0, 212, 255, 0.06);
+    }
+
+    .demo-table th {
+      padding: 16px 24px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      border-bottom: 1px solid var(--glass-border);
+    }
+
+    .demo-table td {
+      padding: 14px 24px;
+      font-size: 14px;
+      color: var(--text-secondary);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+    }
+
+    .demo-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .demo-table .role-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 100px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .role-badge.admin    { background: rgba(0, 212, 255, 0.1);  color: var(--accent); }
+    .role-badge.staff    { background: rgba(34, 197, 94, 0.1);  color: var(--success); }
+    .role-badge.operator { background: rgba(255, 170, 51, 0.1); color: var(--warning); }
+    .role-badge.rider    { background: rgba(168, 85, 247, 0.1); color: var(--purple); }
+    .role-badge.customer { background: rgba(255, 77, 106, 0.1); color: var(--danger); }
+
+    .demo-table .email-cell {
+      font-family: 'Space Grotesk', monospace;
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+
+    .demo-table .pass-cell {
+      font-family: 'Space Grotesk', monospace;
+      color: var(--text-muted);
+    }
+
+    .demo-cta {
+      margin-top: 36px;
+    }
+
+    /* ══════════════════════════════════════════════
+       FOOTER
+    ══════════════════════════════════════════════ */
+    .footer {
+      padding: 48px 0;
+      border-top: 1px solid var(--glass-border);
+    }
+
+    .footer .container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 24px;
+    }
+
+    .footer-left {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .footer-logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-heading);
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .footer-logo-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .footer-logo-icon svg {
+      width: 14px;
+      height: 14px;
+      fill: var(--bg-primary);
+    }
+
+    .footer-divider {
+      width: 1px;
+      height: 20px;
+      background: var(--glass-border);
+    }
+
+    .footer-tagline {
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .footer-links {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      list-style: none;
+    }
+
+    .footer-links a {
+      font-size: 14px;
+      color: var(--text-muted);
+      transition: color var(--transition);
+    }
+
+    .footer-links a:hover { color: var(--accent); }
+
+    /* ══════════════════════════════════════════════
+       RESPONSIVE
+    ══════════════════════════════════════════════ */
+    @media (max-width: 1024px) {
+      .solution-grid,
+      .whitelabel-grid,
+      .franchise-grid {
+        grid-template-columns: 1fr;
+        gap: 48px;
+      }
+
+      .services-grid { grid-template-columns: repeat(2, 1fr); }
+
+      .stepper {
+        flex-wrap: wrap;
+        gap: 16px;
+        justify-content: center;
+      }
+      .stepper::before { display: none; }
+      .step { flex: 0 0 calc(25% - 12px); }
+
+      .phone-mockup-container { order: -1; }
+
+      .franchise-visual { order: -1; }
+    }
+
+    @media (max-width: 768px) {
+      .section { padding: 72px 0; }
+
+      .navbar-links { display: none; }
+      .navbar-cta { display: none; }
+      .navbar-mobile-toggle { display: block; }
+
+      .navbar-links.open {
+        display: flex;
+        flex-direction: column;
+        position: absolute;
+        top: 72px;
+        left: 0;
+        right: 0;
+        background: rgba(10, 15, 30, 0.97);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border-bottom: 1px solid var(--glass-border);
+        padding: 24px;
+        gap: 20px;
+      }
+
+      .navbar-cta.open {
+        display: block;
+        position: absolute;
+        top: calc(72px + 140px);
+        left: 0;
+        right: 0;
+        background: rgba(10, 15, 30, 0.97);
+        backdrop-filter: blur(20px);
+        padding: 0 24px 24px;
+        border-bottom: 1px solid var(--glass-border);
+      }
+
+      .problems-grid,
+      .features-grid,
+      .omnichannel-grid { grid-template-columns: 1fr; }
+      .services-grid { grid-template-columns: 1fr; }
+      .roles-grid { grid-template-columns: 1fr; }
+      .role-card:last-child { grid-column: auto; }
+      .franchise-metrics { grid-template-columns: 1fr; }
+
+      .hero-stats { gap: 32px; }
+      .hero-stat-divider { display: none; }
+
+      .step { flex: 0 0 calc(50% - 12px); }
+
+      .channel-arrow { display: none; }
+
+      .demo-table th, .demo-table td { padding: 12px 16px; }
+
+      .footer .container {
+        flex-direction: column;
+        text-align: center;
+      }
+      .footer-left { flex-direction: column; }
+      .footer-divider { width: 40px; height: 1px; }
+
+      .phone-mockup.secondary { display: none; }
+      .phone-mockup { width: 260px; }
+    }
+
+    @media (max-width: 480px) {
+      .hero h1 { font-size: 32px; }
+      .hero-ctas { flex-direction: column; width: 100%; }
+      .hero-ctas .btn { width: 100%; }
+      .step { flex: 0 0 100%; }
+      .demo-table-wrap { overflow-x: auto; }
+      .demo-table { min-width: 520px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- ════════════════════════════════════════════
+       NAVBAR
+  ════════════════════════════════════════════ -->
+  <nav class="navbar" id="navbar">
+    <div class="container">
+      <a href="#" class="navbar-logo">
+        <div class="navbar-logo-icon">
+          <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 14c-2.21 0-4-1.79-4-4s1.79-4 4-4 4 1.79 4 4-1.79 4-4 4z"/></svg>
+        </div>
+        Spinzy
+      </a>
+      <ul class="navbar-links" id="navLinks">
+        <li><a href="#features">Features</a></li>
+        <li><a href="#how-it-works">How It Works</a></li>
+        <li><a href="#whitelabel">Customer App</a></li>
+        <li><a href="#franchise">Multi-Location</a></li>
+        <li><a href="#demo">Demo</a></li>
+      </ul>
+      <div class="navbar-cta" id="navCta" style="display: flex; gap: 12px;">
+        <a href="login.html" class="btn btn-ghost">Login</a>
+        <a href="#demo" class="btn btn-primary">Try Demo</a>
+      </div>
+      <button class="navbar-mobile-toggle" id="mobileToggle" aria-label="Toggle navigation menu">
+        <svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ════════════════════════════════════════════
+       HERO
+  ════════════════════════════════════════════ -->
+  <section class="hero" id="hero">
+    <div class="hero-grid"></div>
+    <div class="container">
+      <div class="reveal">
+        <div class="hero-badge">
+          <span class="hero-badge-dot"></span>
+          Laundry at your Fingertips
+        </div>
+      </div>
+      <h1 class="reveal reveal-delay-1">
+        Laundry businesses run on chaos.<br>
+        <span class="accent-text">We built the fix.</span>
+      </h1>
+      <p class="hero-sub reveal reveal-delay-2">
+        End-to-end operations platform — from walk-in intake to OTP-confirmed delivery, all tracked in real time. Five roles, eight workflow stages, one seamless system.
+      </p>
+      <div class="hero-ctas reveal reveal-delay-3">
+        <a href="#demo" class="btn btn-primary">
+          Try Live Demo
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+        <a href="#how-it-works" class="btn btn-ghost">See How It Works</a>
+      </div>
+      <div class="hero-stats reveal reveal-delay-4">
+        <div class="hero-stat">
+          <div class="hero-stat-value" data-target="5">0</div>
+          <div class="hero-stat-label">User Roles</div>
+        </div>
+        <div class="hero-stat-divider"></div>
+        <div class="hero-stat">
+          <div class="hero-stat-value" data-target="8">0</div>
+          <div class="hero-stat-label">Workflow Stages</div>
+        </div>
+        <div class="hero-stat-divider"></div>
+        <div class="hero-stat">
+          <div class="hero-stat-value" data-target="100" data-suffix="%">0</div>
+          <div class="hero-stat-label">Trackable</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════
+       PROBLEMS
+  ════════════════════════════════════════════ -->
+  <section class="section problems" id="problems">
+    <div class="container">
+      <div class="reveal">
+        <span class="section-label">The Problem</span>
+        <h2 class="section-title">The mess laundry businesses deal with every day</h2>
+        <p class="section-subtitle">Most laundry operations still run on guesswork, phone calls, and paper logs. The result? Lost clothes, angry customers, and zero scalability.</p>
+      </div>
+      <div class="problems-grid">
+        <div class="glass-card problem-card reveal reveal-delay-1">
+          <div class="problem-icon red">
+            <svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          </div>
+          <h3>Lost Garments</h3>
+          <p>Once clothes hit the floor, there's no tracking. Items get mixed up between orders, and when a customer calls, nobody knows where their shirt is.</p>
+        </div>
+        <div class="glass-card problem-card reveal reveal-delay-2">
+          <div class="problem-icon yellow">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          </div>
+          <h3>Zero Visibility</h3>
+          <p>Owners don't know order status without making phone calls. There's no dashboard, no alerts, no data — just guesswork on what's happening in the shop.</p>
+        </div>
+        <div class="glass-card problem-card reveal reveal-delay-3">
+          <div class="problem-icon orange">
+            <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+          </div>
+          <h3>Manual Chaos</h3>
+          <p>Pickup schedules, delivery routes, payment records — all tracked in notebooks or WhatsApp groups. One missed message and the whole day derails.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════
+       SERVICE CATEGORIES
+  ════════════════════════════════════════════ -->
+  <section class="section services" id="services">
+    <div class="container">
+      <div class="services-header reveal">
+        <span class="section-label">Service Setup</span>
+        <h2 class="section-title">Configure your services in minutes</h2>
+        <p class="section-subtitle">Set up distinct service categories — just like the big brands. Per-item, per-kg, premium, express. Each with its own pricing, SLA, and packaging rules.</p>
+      </div>
+      <div class="services-grid">
+        <div class="glass-card service-card reveal reveal-delay-1">
+          <div class="service-icon-wrap">
+            <svg viewBox="0 0 24 24"><path d="M20.38 3.46L16 2l-4 2-4-2-4.38 1.46a2 2 0 00-1.34 2.25l1.09 7.63A8 8 0 0012 20a8 8 0 008.63-8.66l1.09-7.63a2 2 0 00-1.34-2.25z"/></svg>
+          </div>
+          <h3>Dry Cleaning</h3>
+          <p>Per-item pricing for premium garments. Stain inspection, solvent-based cleaning, individual packaging.</p>
+          <span class="service-tag">Per Item</span>
+        </div>
+        <div class="glass-card service-card reveal reveal-delay-2">
+          <div class="service-icon-wrap">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+          </div>
+          <h3>Wash &amp; Fold</h3>
+          <p>Bulk laundry by weight. Wash, dry, fold — returned in labeled bags. Perfect for everyday clothes.</p>
+          <span class="service-tag">Per KG</span>
+        </div>
+        <div class="glass-card service-card reveal reveal-delay-3">
+          <div class="service-icon-wrap">
+            <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          </div>
+          <h3>Premium Laundry</h3>
+          <p>White-glove service with personalized care. Fabric-specific treatment, hanger delivery, fragrance options.</p>
+          <span class="service-tag">Flat Rate</span>
+        </div>
+        <div class="glass-card service-card reveal reveal-delay-4">
+          <div class="service-icon-wrap">
+            <svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          </div>
+          <h3>Express Service</h3>
+          <p>Same-day or 4-hour turnaround. Express surcharge auto-applied. Priority flagging across all workflow stages.</p>
+          <span class="service-tag">Express Fee</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════
+       SOLUTION
+  ════════════════════════════════════════════ -->
+  <section class="section" id="solution">
+    <div class="container">
+      <div class="reveal">
+        <span class="section-label">The Solution</span>
+        <h2 class="section-title">One platform. Every role. Full control.</h2>
+      </div>
+      <div class="solution-grid">
+        <div class="solution-text reveal reveal-delay-1">
+          <p>Spinzy brings every role — from the admin to the delivery rider — onto a single, real-time platform. Every garment is tagged, every stage timestamped, every payment logged. No more guesswork.</p>
+          <ul class="solution-highlights">
+            <li><span class="check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>Walk-in and pickup orders from one intake screen</li>
+            <li><span class="check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>Garment-level tracking through every workflow stage</li>
+            <li><span class="check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>OTP-confirmed deliveries with driver assignment</li>
+            <li><span class="check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>Auto-calculated pricing with tax, coupons, and express fees</li>
+          </ul>
+        </div>
+        <div class="roles-grid reveal reveal-delay-2">
+          <div class="glass-card role-card">
+            <div class="role-avatar admin">👔</div>
+            <div><h4>Admin</h4><p>Full business oversight, revenue reports, user management, and system configuration</p></div>
+          </div>
+          <div class="glass-card role-card">
+            <div class="role-avatar staff">📋</div>
+            <div><h4>Staff</h4><p>Order intake, garment inspection and tagging, customer-facing operations</p></div>
+          </div>
+          <div class="glass-card role-card">
+            <div class="role-avatar operator">⚙️</div>
+            <div><h4>Operator</h4><p>Washing, ironing, packaging — managing the full laundry processing workflow</p></div>
+          </div>
+          <div class="glass-card role-card">
+            <div class="role-avatar rider">🛵</div>
+            <div><h4>Rider</h4><p>Pickup and delivery execution with route info and OTP confirmation</p></div>
+          </div>
+          <div class="glass-card role-card">
+            <div class="role-avatar customer">👤</div>
+            <div><h4>Customer</h4><p>Order tracking, estimated delivery times, payment history, and re-ordering</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════
+       HOW IT WORKS
+  ════════════════════════════════════════════ -->
+  <section class="section" id="how-it-works" style="background: var(--bg-secondary);">
+    <div class="container">
+      <div class="steps-header reveal">
+        <span class="section-label">How It Works</span>
+        <h2 class="section-title">From intake to doorstep — every step tracked</h2>
+        <p class="section-subtitle">Each order flows through eight clearly defined stages. Every transition is logged, timestamped, and visible to the relevant stakeholders.</p>
+      </div>
+      <div class="stepper reveal reveal-delay-1">
+        <div class="step">
+          <div class="step-dot"><svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="2"/></svg></div>
+          <span class="step-number">01</span><span class="step-label">Order Intake</span>
+        </div>
+        <div class="step">
+          <div class="step-dot"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div>
+          <span class="step-number">02</span><span class="step-label">Inspection</span>
+        </div>
+        <div class="step">
+          <div class="step-dot"><svg viewBox="0 0 24 24"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg></div>
+          <span class="step-number">03</span><span class="step-label">Washing</span>
+        </div>
+        <div class="step">
+          <div class="step-dot"><svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg></div>
+          <span class="step-number">04</span><span class="step-label">Packaging</span>
+        </div>
+        <div class="step">
+          <div class="step-dot"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+          <span class="step-number">05</span><span class="step-label">Ready</span>
+        </div>
+        <div class="step">
+          <div class="step-dot"><svg viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 3 20 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg></div>
+          <span class="step-number">06</span><span class="step-label">Pickup / Delivery</span>
+        </div>
+        <div class="step">
+          <div class="step-dot"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></div>
+          <span class="step-number">07</span><span class="step-label">OTP Confirm</span>
+        </div>
+        <div class="step">
+          <div class="step-dot"><svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
+          <span class="step-number">08</span><span class="step-label">Done</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════
+       OMNICHANNEL INTAKE
+  ════════════════════════════════════════════ -->
+  <section class="section" id="omnichannel">
+    <div class="container">
+      <div class="reveal" style="text-align:center;margin-bottom:16px;">
+        <span class="section-label">Omnichannel Intake</span>
+        <h2 class="section-title">Customers order however they want</h2>
+        <p class="section-subtitle" style="margin:0 auto;">Walk-in, WhatsApp, or your branded app — every order flows into the same pipeline. No more juggling channels.</p>
+      </div>
+      <div class="omnichannel-grid">
+        <div class="glass-card channel-card reveal reveal-delay-1">
+          <div class="channel-icon whatsapp">
+            <svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg>
+          </div>
+          <h3>WhatsApp Orders</h3>
+          <p>Customers message your WhatsApp number. Orders auto-created in the system with item details, photos, and pickup scheduling.</p>
+          <div class="channel-arrow"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></div>
+        </div>
+        <div class="glass-card channel-card reveal reveal-delay-2">
+          <div class="channel-icon app">
+            <svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+          </div>
+          <h3>Branded Customer App</h3>
+          <p>Your own white-label app with your brand, colors, and logo. Customers browse services, schedule pickups, and track orders in real time.</p>
+          <div class="channel-arrow"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></div>
+        </div>
+        <div class="glass-card channel-card reveal reveal-delay-3">
+          <div class="channel-icon walkin">
+            <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          </div>
+          <h3>Walk-in Counter</h3>
+          <p>Staff intake screen for in-store customers. Scan garments, apply pricing, print receipts — all from a single tablet-friendly interface.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════
+       WHITE-LABEL APP SECTION
+  ════════════════════════════════════════════ -->
+  <section class="section whitelabel" id="whitelabel" style="background: var(--bg-secondary);">
+    <div class="container">
+      <div class="whitelabel-grid">
+        <div class="phone-mockup-container reveal reveal-delay-1">
+          <!-- Primary phone -->
+          <div class="phone-mockup">
+            <div class="phone-notch"></div>
+            <div class="phone-screen">
+              <div class="phone-screen-header">
+                <div class="greeting">Hi, <span>Arjun</span> 👋</div>
+                <div class="avatar">A</div>
+              </div>
+              <div class="phone-order-card">
+                <div class="order-top">
+                  <span class="order-id">#LC-2847</span>
+                  <span class="order-status status-washing">Washing</span>
+                </div>
+                <div class="order-items">3× Shirts, 2× Trousers, 1× Jacket</div>
+                <div class="order-eta">
+                  <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                  Ready by 6:30 PM today
+                </div>
+              </div>
+              <div class="phone-order-card">
+                <div class="order-top">
+                  <span class="order-id">#LC-2831</span>
+                  <span class="order-status status-ready">Ready</span>
+                </div>
+                <div class="order-items">5 kg Wash &amp; Fold</div>
+                <div class="order-eta">
+                  <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                  Pickup scheduled at 4 PM
+                </div>
+              </div>
+              <div class="phone-order-card">
+                <div class="order-top">
+                  <span class="order-id">#LC-2819</span>
+                  <span class="order-status status-delivering">On the way</span>
+                </div>
+                <div class="order-items">2× Suits (Dry Clean)</div>
+                <div class="order-eta">
+                  <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                  Rider is 8 min away
+                </div>
+              </div>
+              <div class="phone-bottom-nav">
+                <div class="nav-item active">
+                  <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>
+                  <span>Home</span>
+                </div>
+                <div class="nav-item">
+                  <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                  <span>Track</span>
+                </div>
+                <div class="nav-item">
+                  <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+                  <span>Chat</span>
+                </div>
+                <div class="nav-item">
+                  <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                  <span>Profile</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- Secondary phone -->
+          <div class="phone-mockup secondary">
+            <div class="phone-notch"></div>
+            <div class="phone-screen">
+              <div style="font-size:13px;font-weight:600;margin-bottom:16px;color:var(--text-secondary)">Build your cart</div>
+              <div style="display:flex;flex-direction:column;gap:10px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;padding:10px;background:rgba(255,255,255,0.04);border-radius:8px;border:1px solid rgba(255,255,255,0.06);">
+                  <div>
+                    <div style="font-size:12px;font-weight:600;">Dry Cleaning</div>
+                    <div style="font-size:10px;color:var(--text-muted);">Per item · ₹79+</div>
+                  </div>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;padding:10px;background:rgba(255,255,255,0.04);border-radius:8px;border:1px solid rgba(255,255,255,0.06);">
+                  <div>
+                    <div style="font-size:12px;font-weight:600;">Wash &amp; Fold</div>
+                    <div style="font-size:10px;color:var(--text-muted);">Per kg · ₹49/kg</div>
+                  </div>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;padding:10px;background:rgba(255,255,255,0.04);border-radius:8px;border:1px solid rgba(255,255,255,0.06);">
+                  <div>
+                    <div style="font-size:12px;font-weight:600;">Wash &amp; Iron</div>
+                    <div style="font-size:10px;color:var(--text-muted);">Per item · ₹39+</div>
+                  </div>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;padding:10px;background:rgba(255,255,255,0.04);border-radius:8px;border:1px solid rgba(255,255,255,0.06);">
+                  <div>
+                    <div style="font-size:12px;font-weight:600;">Steam Press</div>
+                    <div style="font-size:10px;color:var(--text-muted);">Per item · ₹25+</div>
+                  </div>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+                </div>
+              </div>
+              <div style="margin-top:16px;padding:10px;background:linear-gradient(135deg, var(--accent), var(--accent-dark));border-radius:10px;text-align:center;font-size:12px;font-weight:700;color:var(--bg-primary);">Schedule Pickup →</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="whitelabel-text reveal reveal-delay-2">
+          <span class="section-label">Customer App</span>
+          <h2>Give customers a brand-name experience</h2>
+          <p>Your own white-labeled customer app — with your brand name, logo, and colors. Customers browse services, schedule pickups, track orders in real time, and reorder with a single tap. Just like UClean, but yours.</p>
+          <ul class="whitelabel-features">
+            <li>
+              <span class="wl-icon"><svg viewBox="0 0 24 24"><path d="M20.24 12.24a6 6 0 00-8.49-8.49L5 10.5V19h8.5z"/><line x1="16" y1="8" x2="2" y2="22"/><line x1="17.5" y1="15" x2="9" y2="15"/></svg></span>
+              Fully branded — your name, colors, and logo
+            </li>
+            <li>
+              <span class="wl-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></span>
+              Real-time order tracking with stage updates
+            </li>
+            <li>
+              <span class="wl-icon"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg></span>
+              Push notifications at each workflow stage
+            </li>
+            <li>
+              <span class="wl-icon"><svg viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg></span>
+              In-app payment and invoice history
+            </li>
+            <li>
+              <span class="wl-icon"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg></span>
+              WhatsApp-style direct support chat
+            </li>
+          </ul>
+          <a href="#demo" class="btn btn-primary">See It in Action</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════
+       FEATURES
+  ════════════════════════════════════════════ -->
+  <section class="section features-section" id="features">
+    <div class="container">
+      <div class="reveal" style="text-align:center;margin-bottom:16px;">
+        <span class="section-label">Features</span>
+        <h2 class="section-title">Everything your laundry business needs</h2>
+        <p class="section-subtitle" style="margin:0 auto;">Built from real operational pain — every feature exists because a laundry owner asked for it.</p>
+      </div>
+      <div class="features-grid">
+        <div class="glass-card feature-card reveal reveal-delay-1">
+          <div class="feature-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+          <h3>Garment-Level Tracking</h3>
+          <p>Every item is individually tagged and tracked through inspection, washing, packaging, and delivery. No garment slips through the cracks.</p>
+        </div>
+        <div class="glass-card feature-card reveal reveal-delay-2">
+          <div class="feature-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg></div>
+          <h3>Role-Based Access</h3>
+          <p>Five distinct dashboards — Admin, Staff, Operator, Rider, Customer — each seeing only what's relevant to their job.</p>
+        </div>
+        <div class="glass-card feature-card reveal reveal-delay-3">
+          <div class="feature-icon"><svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></div>
+          <h3>Smart Pricing Engine</h3>
+          <p>Per-item, per-kg, or flat-rate pricing with configurable tax, express fees, and coupon support. Invoices auto-generated.</p>
+        </div>
+        <div class="glass-card feature-card reveal reveal-delay-1">
+          <div class="feature-icon"><svg viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 3 20 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg></div>
+          <h3>Delivery Desk</h3>
+          <p>Assign riders to orders, track delivery routes, and confirm handoffs with OTP verification. Full delivery lifecycle management.</p>
+        </div>
+        <div class="glass-card feature-card reveal reveal-delay-2">
+          <div class="feature-icon"><svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div>
+          <h3>Admin Reports</h3>
+          <p>Revenue charts, order volumes, staff performance, and business analytics — all in real time from one admin panel.</p>
+        </div>
+        <div class="glass-card feature-card reveal reveal-delay-3">
+          <div class="feature-icon"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg></div>
+          <h3>Notifications &amp; Invoices</h3>
+          <p>Automated status updates at each workflow stage, plus downloadable invoices and payment records for every transaction.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════
+       FRANCHISE / MULTI-LOCATION
+  ════════════════════════════════════════════ -->
+  <section class="section franchise" id="franchise">
+    <div class="container">
+      <div class="franchise-grid">
+        <div class="franchise-text reveal reveal-delay-1">
+          <span class="section-label">Scale Ready</span>
+          <h2>From one store to a nationwide franchise</h2>
+          <p>Whether you're running a single outlet or scaling a franchise network, Spinzy grows with you. Centralized admin, per-location staff, unified reporting.</p>
+          <div class="franchise-metrics">
+            <div class="glass-card franchise-metric">
+              <div class="franchise-metric-value">20</div>
+              <div class="franchise-metric-label">Locations supported</div>
+            </div>
+            <div class="glass-card franchise-metric">
+              <div class="franchise-metric-value">1</div>
+              <div class="franchise-metric-label">Unified admin dashboard</div>
+            </div>
+            <div class="glass-card franchise-metric">
+              <div class="franchise-metric-value">Per-store</div>
+              <div class="franchise-metric-label">Staff & operator access</div>
+            </div>
+            <div class="glass-card franchise-metric">
+              <div class="franchise-metric-value">Live</div>
+              <div class="franchise-metric-label">Cross-location reports</div>
+            </div>
+          </div>
+        </div>
+        <div class="franchise-visual reveal reveal-delay-2">
+          <div class="franchise-map">
+            <div class="map-dot" style="top:15%;left:25%;">
+              <div class="map-dot-circle"></div>
+              <span class="map-dot-label">Mumbai HQ</span>
+            </div>
+            <div class="map-dot purple" style="top:35%;left:55%;">
+              <div class="map-dot-circle"></div>
+              <span class="map-dot-label">Hyderabad</span>
+            </div>
+            <div class="map-dot green" style="top:20%;left:70%;">
+              <div class="map-dot-circle"></div>
+              <span class="map-dot-label">Delhi NCR</span>
+            </div>
+            <div class="map-dot warning" style="top:60%;left:35%;">
+              <div class="map-dot-circle"></div>
+              <span class="map-dot-label">Bangalore</span>
+            </div>
+            <div class="map-dot" style="top:55%;left:72%;">
+              <div class="map-dot-circle"></div>
+              <span class="map-dot-label">Chennai</span>
+            </div>
+            <div class="map-dot green" style="top:75%;left:50%;">
+              <div class="map-dot-circle"></div>
+              <span class="map-dot-label">Pune</span>
+            </div>
+            <div class="map-stats-overlay">
+              <div class="map-stat-chip"><strong>6</strong> Active Locations</div>
+              <div class="map-stat-chip"><strong>24</strong> Staff Connected</div>
+              <div class="map-stat-chip"><strong>₹4.2L</strong> Today's Revenue</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════
+       DEMO
+  ════════════════════════════════════════════ -->
+  <section class="section demo" id="demo">
+    <div class="container">
+      <div class="demo-wrapper">
+        <div class="reveal">
+          <span class="section-label">Try It Now</span>
+          <h2 class="section-title">Live demo, no signup</h2>
+          <p class="section-subtitle" style="margin:0 auto;">Explore every role with pre-configured demo accounts. Log in as Admin to see the full picture, or try any role to see their specific experience.</p>
+        </div>
+        <div class="demo-table-wrap reveal reveal-delay-1">
+          <table class="demo-table">
+            <thead><tr><th>Role</th><th>Email</th><th>Password</th></tr></thead>
+            <tbody>
+              <tr><td><span class="role-badge admin">👔 Admin</span></td><td class="email-cell">admin@spinzy.demo</td><td class="pass-cell">Demo@123</td></tr>
+              <tr><td><span class="role-badge staff">📋 Staff</span></td><td class="email-cell">staff@spinzy.demo</td><td class="pass-cell">Demo@123</td></tr>
+              <tr><td><span class="role-badge operator">⚙️ Operator</span></td><td class="email-cell">operator@spinzy.demo</td><td class="pass-cell">Demo@123</td></tr>
+              <tr><td><span class="role-badge rider">🛵 Rider</span></td><td class="email-cell">rider@spinzy.demo</td><td class="pass-cell">Demo@123</td></tr>
+              <tr><td><span class="role-badge customer">👤 Customer</span></td><td class="email-cell">customer@spinzy.demo</td><td class="pass-cell">Demo@123</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="demo-cta reveal reveal-delay-2">
+          <a href="http://localhost:3000" class="btn btn-primary" target="_blank" rel="noopener">
+            Open Demo App
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════
+       BOOKING & TRACKING SYSTEM
+  ════════════════════════════════════════════ -->
+  <section class="section" id="booking" style="background: var(--bg-tertiary);">
+    <div class="container">
+      <div class="section-label reveal">Live Demo</div>
+      <h2 class="section-title reveal reveal-delay-1">Book & Track Order</h2>
+      <p class="section-subtitle reveal reveal-delay-2" style="margin-bottom:40px;">
+        Test the real-time API connection. Create an order and watch its status update.
+      </p>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 40px;">
+        <!-- Booking Form -->
+        <div class="glass-card reveal reveal-delay-3" style="padding: 30px;">
+          <h3 style="margin-bottom: 20px;">1. Create an Order</h3>
+          <form id="orderForm" style="display: flex; flex-direction: column; gap: 15px;">
+            <input type="text" id="customerName" placeholder="Customer Name" required style="padding: 12px; border-radius: 8px; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.05); color: #fff; font-family: var(--font-body);">
+            <input type="text" id="roomNumber" placeholder="Room/Apt Number" required style="padding: 12px; border-radius: 8px; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.05); color: #fff; font-family: var(--font-body);">
+            <input type="number" id="clothesCount" placeholder="Number of Clothes" required style="padding: 12px; border-radius: 8px; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.05); color: #fff; font-family: var(--font-body);">
+            <select id="serviceType" style="padding: 12px; border-radius: 8px; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.05); color: #fff; font-family: var(--font-body);">
+              <option value="Wash & Fold" style="color: black;">Wash & Fold</option>
+              <option value="Dry Cleaning" style="color: black;">Dry Cleaning</option>
+              <option value="Ironing Only" style="color: black;">Ironing Only</option>
+            </select>
+            <input type="datetime-local" id="pickupTime" required style="padding: 12px; border-radius: 8px; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.05); color: #fff; font-family: var(--font-body);">
+            <button type="submit" class="btn btn-primary" style="margin-top: 10px; width: 100%;">Submit Booking</button>
+          </form>
+          <div id="bookingResult" style="margin-top: 15px; font-weight: bold; display: none;"></div>
+        </div>
+
+        <!-- Tracking System -->
+        <div class="glass-card reveal reveal-delay-4" style="padding: 30px;">
+          <h3 style="margin-bottom: 20px;">2. Track & Manage Order</h3>
+          <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+            <input type="text" id="trackOrderId" placeholder="Enter Order ID (e.g., LC-1234)" style="flex:1; padding: 12px; border-radius: 8px; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.05); color: #fff; font-family: var(--font-body);">
+            <button id="trackBtn" class="btn btn-ghost">Track</button>
+          </div>
+          
+          <div id="trackResult" style="display: none; background: rgba(255,255,255,0.03); padding: 20px; border-radius: 8px; border: 1px solid var(--glass-border);">
+            <p style="margin-bottom: 8px;"><strong>Name:</strong> <span id="resName" style="color: var(--text-secondary);"></span></p>
+            <p style="margin-bottom: 8px;"><strong>Room:</strong> <span id="resRoom" style="color: var(--text-secondary);"></span></p>
+            <p style="margin-bottom: 8px;"><strong>Service:</strong> <span id="resService" style="color: var(--text-secondary);"></span></p>
+            <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid var(--glass-border);">
+              <p><strong>Current Status:</strong> <span id="resStatus" style="color: var(--accent); font-weight: bold; background: var(--accent-soft); padding: 4px 12px; border-radius: 100px; display: inline-block; margin-left: 8px;"></span></p>
+              
+              <div style="margin-top: 25px; background: rgba(0,0,0,0.2); padding: 15px; border-radius: 8px;">
+                <label style="font-size: 13px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;">Admin Simulation (Update Status)</label>
+                <div style="display: flex; gap: 10px; margin-top: 10px;">
+                  <select id="updateStatusSelect" style="flex:1; padding: 8px; border-radius: 6px; background: rgba(255,255,255,0.05); color: white; border: 1px solid var(--glass-border); font-family: var(--font-body);">
+                    <option value="Pending" style="color: black;">Pending</option>
+                    <option value="Picked Up" style="color: black;">Picked Up</option>
+                    <option value="Washing" style="color: black;">Washing</option>
+                    <option value="Delivered" style="color: black;">Delivered</option>
+                  </select>
+                  <button id="updateStatusBtn" class="btn btn-ghost" style="padding: 8px 16px;">Update</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════
+       FOOTER
+  ════════════════════════════════════════════ -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-left">
+        <div class="footer-logo">
+          <div class="footer-logo-icon">
+            <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 14c-2.21 0-4-1.79-4-4s1.79-4 4-4 4 1.79 4 4-1.79 4-4 4z"/></svg>
+          </div>
+          Spinzy
+        </div>
+        <div class="footer-divider"></div>
+        <span class="footer-tagline">Laundry at your Fingertips.</span>
+      </div>
+      <ul class="footer-links">
+        <li><a href="#features">Features</a></li>
+        <li><a href="#how-it-works">How It Works</a></li>
+        <li><a href="#whitelabel">Customer App</a></li>
+        <li><a href="#demo">Demo</a></li>
+        <li><a href="#">Privacy</a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <!-- ════════════════════════════════════════════
+       JAVASCRIPT
+  ════════════════════════════════════════════ -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* ── Navbar scroll effect ── */
+      var navbar = document.getElementById('navbar');
+      window.addEventListener('scroll', function () {
+        if (window.pageYOffset > 40) {
+          navbar.classList.add('scrolled');
+        } else {
+          navbar.classList.remove('scrolled');
+        }
+      }, { passive: true });
+
+      /* ── Mobile menu toggle ── */
+      var mobileToggle = document.getElementById('mobileToggle');
+      var navLinks = document.getElementById('navLinks');
+      var navCta = document.getElementById('navCta');
+
+      mobileToggle.addEventListener('click', function () {
+        navLinks.classList.toggle('open');
+        navCta.classList.toggle('open');
+      });
+
+      navLinks.querySelectorAll('a').forEach(function (link) {
+        link.addEventListener('click', function () {
+          navLinks.classList.remove('open');
+          navCta.classList.remove('open');
+        });
+      });
+
+      /* ── Scroll reveal (IntersectionObserver) ── */
+      var revealEls = document.querySelectorAll('.reveal');
+      var revealObserver = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            revealObserver.unobserve(entry.target);
+          }
+        });
+      }, {
+        threshold: 0.12,
+        rootMargin: '0px 0px -40px 0px'
+      });
+
+      revealEls.forEach(function (el) {
+        revealObserver.observe(el);
+      });
+
+      /* ── Counter animation ── */
+      var counters = document.querySelectorAll('.hero-stat-value');
+      var counterAnimated = false;
+
+      function animateCounters() {
+        if (counterAnimated) return;
+        counterAnimated = true;
+
+        counters.forEach(function (counter) {
+          var target = parseInt(counter.getAttribute('data-target'), 10);
+          var suffix = counter.getAttribute('data-suffix') || '';
+          var duration = 2000;
+          var startTime = null;
+
+          function step(timestamp) {
+            if (!startTime) startTime = timestamp;
+            var progress = Math.min((timestamp - startTime) / duration, 1);
+            var easedProgress = 1 - Math.pow(1 - progress, 3);
+            var current = Math.round(easedProgress * target);
+            counter.textContent = current + suffix;
+            if (progress < 1) {
+              requestAnimationFrame(step);
+            }
+          }
+          requestAnimationFrame(step);
+        });
+      }
+
+      var heroStatsEl = document.querySelector('.hero-stats');
+      var counterObserver = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            animateCounters();
+            counterObserver.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.5 });
+
+      if (heroStatsEl) {
+        counterObserver.observe(heroStatsEl);
+      }
+
+      /* ── API Integration (Booking & Tracking) ── */
+      var orderForm = document.getElementById('orderForm');
+      var bookingResult = document.getElementById('bookingResult');
+      
+      // Submit new order to backend using fetch()
+      if (orderForm) {
+        orderForm.addEventListener('submit', function(e) {
+          e.preventDefault(); // Prevent default page reload
+          
+          // Set loading state
+          var submitBtn = orderForm.querySelector('button[type="submit"]');
+          var originalBtnText = submitBtn.textContent;
+          submitBtn.textContent = 'Submitting...';
+          submitBtn.disabled = true;
+
+          // Gather data from form inputs
+          var formData = {
+            customerName: document.getElementById('customerName').value,
+            roomNumber: document.getElementById('roomNumber').value,
+            clothesCount: document.getElementById('clothesCount').value,
+            serviceType: document.getElementById('serviceType').value,
+            pickupTime: document.getElementById('pickupTime').value
+          };
+          
+          // Send POST request to backend server
+          fetch('http://localhost:3000/order', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(formData)
+          })
+          .then(res => res.json())
+          .then(data => {
+            if (data.order) {
+              // Show success message and the auto-generated Order ID
+              bookingResult.textContent = `Success! Your Order ID is ${data.order.orderId}`;
+              bookingResult.style.display = 'block';
+              bookingResult.style.color = 'var(--success)';
+              
+              // Automatically fill the tracking input so user can track it easily
+              document.getElementById('trackOrderId').value = data.order.orderId;
+              
+              // Clear the form
+              orderForm.reset();
+            } else {
+              // Handle logical errors (like missing fields)
+              bookingResult.textContent = data.error || 'Error creating order.';
+              bookingResult.style.display = 'block';
+              bookingResult.style.color = 'var(--danger)';
+            }
+          })
+          .catch(err => {
+            // Handle connection errors
+            bookingResult.innerHTML = 'Could not connect to backend. <b>Is Node.js server running?</b>';
+            bookingResult.style.display = 'block';
+            bookingResult.style.color = 'var(--danger)';
+            console.error('Fetch error:', err);
+          })
+          .finally(() => {
+            // Restore button state
+            submitBtn.textContent = originalBtnText;
+            submitBtn.disabled = false;
+          });
+        });
+      }
+
+      // Track order functionality (GET request)
+      var trackBtn = document.getElementById('trackBtn');
+      var trackResult = document.getElementById('trackResult');
+      var currentOrderTrackerId = null; // Store tracked ID for later updates
+
+      if (trackBtn) {
+        trackBtn.addEventListener('click', function() {
+          var orderId = document.getElementById('trackOrderId').value.trim();
+          if (!orderId) {
+            alert('Please enter an Order ID first.');
+            return;
+          }
+          
+          var originalBtnText = trackBtn.textContent;
+          trackBtn.textContent = '...';
+          
+          // Send GET request to fetch single order details
+          fetch(`http://localhost:3000/order/${orderId}`)
+            .then(res => res.json())
+            .then(data => {
+              trackBtn.textContent = originalBtnText;
+              if (data.error) {
+                alert(data.error); // Show 'Order not found'
+                trackResult.style.display = 'none';
+              } else {
+                // Populate the UI with real data
+                document.getElementById('resName').textContent = data.customerName;
+                document.getElementById('resRoom').textContent = data.roomNumber;
+                document.getElementById('resService').textContent = data.serviceType;
+                document.getElementById('resStatus').textContent = data.status;
+                
+                // Sync the admin update dropdown with current status
+                document.getElementById('updateStatusSelect').value = data.status;
+                
+                // Show the tracking panel
+                trackResult.style.display = 'block';
+                currentOrderTrackerId = data.orderId;
+              }
+            })
+            .catch(err => {
+              trackBtn.textContent = originalBtnText;
+              alert('Could not connect to backend server. Make sure it is running.');
+            });
+        });
+      }
+      
+      // Update order status functionality (PUT request)
+      var updateStatusBtn = document.getElementById('updateStatusBtn');
+      if (updateStatusBtn) {
+        updateStatusBtn.addEventListener('click', function() {
+          if (!currentOrderTrackerId) return;
+          
+          var newStatus = document.getElementById('updateStatusSelect').value;
+          var originalBtnText = updateStatusBtn.textContent;
+          updateStatusBtn.textContent = '...';
+          
+          // Send PUT request to update the status in the backend
+          fetch(`http://localhost:3000/order/${currentOrderTrackerId}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ status: newStatus })
+          })
+          .then(res => res.json())
+          .then(data => {
+            updateStatusBtn.textContent = originalBtnText;
+            if (data.order) {
+              // Inform the user visually of the status change
+              var statusEl = document.getElementById('resStatus');
+              statusEl.textContent = data.order.status;
+              
+              // Quick CSS flash effect to show it updated successfully
+              var oldColor = statusEl.style.color;
+              var oldBg = statusEl.style.background;
+              statusEl.style.color = '#fff';
+              statusEl.style.background = 'var(--success)';
+              
+              setTimeout(() => {
+                statusEl.style.color = oldColor;
+                statusEl.style.background = oldBg;
+              }, 1000);
+            }
+          })
+          .catch(err => {
+            updateStatusBtn.textContent = originalBtnText;
+            alert('Failed to update status.');
+          });
+        });
+      }
+
+      /* ── Smooth scroll for anchor links ── */
+      document.querySelectorAll('a[href^="#"]').forEach(function (anchor) {
+        anchor.addEventListener('click', function (e) {
+          var targetId = this.getAttribute('href');
+          if (targetId === '#') return;
+          var targetEl = document.querySelector(targetId);
+          if (targetEl) {
+            e.preventDefault();
+            var offset = 80;
+            var top = targetEl.getBoundingClientRect().top + window.pageYOffset - offset;
+            window.scrollTo({ top: top, behavior: 'smooth' });
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
